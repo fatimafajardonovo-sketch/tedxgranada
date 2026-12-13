@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getEvents } from "@/services/api";
+import { createEvent, getEvents } from "@/services/api";
+import EventForm from "@/components/EventForm";
 import EventList from "@/components/EventList";
 
 function EventsPage() {
@@ -29,6 +30,13 @@ function EventsPage() {
     return () => controller.abort();
   }, []);
 
+  // POST: crea el evento y lo añade al principio de la lista.
+  async function handleCreate(newEvent) {
+    const createdEvent = await createEvent(newEvent);
+    setEvents((currentEvents) => [createdEvent, ...currentEvents]);
+    setError(null);
+  }
+
   return (
     <main className="events-page">
       <section className="events-intro" aria-labelledby="events-title">
@@ -36,6 +44,8 @@ function EventsPage() {
         <h2 id="events-title">Nuestros eventos</h2>
         <p>Descubre las ediciones y encuentros TEDxGranada.</p>
       </section>
+
+      <EventForm onCreate={handleCreate} disabled={cargando} />
 
       {cargando && (
         <p className="events-message" role="status">
