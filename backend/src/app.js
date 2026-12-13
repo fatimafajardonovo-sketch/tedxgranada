@@ -1,6 +1,7 @@
 // Comprueba las rutas de la api, tanto de posts como de events
 
 const express = require("express");
+const cors = require("cors");
 const helmet = require("helmet");
 const postRoutes = require("./routes/post.routes");
 const eventRoutes = require("./routes/event.routes");
@@ -14,6 +15,7 @@ const errorHandler = require("./middlewares/errorHandler");
 const app = express();
 
 app.use(helmet());
+app.use(cors());
 
 async function ensureDatabaseConnection(req, res, next) {
   try {
