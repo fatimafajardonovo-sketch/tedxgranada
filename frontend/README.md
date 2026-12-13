@@ -131,3 +131,5 @@ Las pruebas de POST, PUT y DELETE escriben datos. Hazlas únicamente contra una 
 3. Despliega el proyecto y comprueba `/`, `/events/new` y `/posts`.
 
 El frontend y la API son proyectos independientes. El backend se configura y despliega según las instrucciones del README de la raíz.
+
+`vercel.json` configura el fallback de la SPA para que las rutas de React también funcionen al abrirlas directamente o al recargar la página.
