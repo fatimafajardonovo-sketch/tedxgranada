@@ -1,11 +1,11 @@
-# TEDxGranada · Base de datos (PEC 2) y API REST (PEC 3)
+# TEDxGranada · Base de datos, API REST y frontend (PEC 2–4)
 
-Proyecto de base de datos MongoDB Atlas y API REST para TEDxGranada.
+Proyecto de base de datos MongoDB Atlas, API REST y frontend React para TEDxGranada.
 Asignatura: Desarrollo Web Fullstack (CEI).
 
 ## Descripción
 
-El repositorio contiene el modelo de datos y los documentos de ejemplo de la PEC 2, además de un backend para consultar y gestionar las colecciones `posts` y `events` mediante Node.js, Express y Mongoose.
+El repositorio contiene el modelo de datos y los documentos de ejemplo de la PEC 2, una API REST para consultar y gestionar `posts` y `events` (PEC 3), y una aplicación React que consume esa API (PEC 4).
 
 ## Base de datos de la PEC 2
 
@@ -37,6 +37,7 @@ data/          Documentos de ejemplo (users, events y posts)
 schemas/       Descripción de campos y relaciones
 seed.js        Importador de datos para MongoDB Atlas
 backend/       API REST Node.js, Express y Mongoose
+frontend/      Aplicación React con Vite
 ```
 
 ## API de la PEC 3
@@ -180,6 +181,99 @@ Para configurar futuros despliegues:
 2. Añade `MONGODB_URI` a las variables de entorno de Vercel para los entornos que vayas a utilizar.
 3. Comprueba en MongoDB Atlas que la configuración de acceso de red permite la conexión desde el despliegue.
 4. Despliega y comprueba la URL pública con `/`, `/api/posts` y `/api/events`.
+
+## Frontend React (PEC 4)
+
+La aplicación de `frontend/` consume la API descrita arriba. Los listados se cargan desde MongoDB a través de la API; no se usan arrays locales como fuente de datos.
+
+### Funcionalidades y rutas
+
+| Ruta del frontend | Funcionalidad |
+|---|---|
+| `/` | Lista eventos desde `GET /api/events`; permite crear, editar y eliminar eventos |
+| `/events/new` | Formulario para crear un evento con `POST /api/events`; al guardarlo vuelve al listado |
+| `/posts` | Lista publicaciones desde `GET /api/posts` y permite crear con `POST /api/posts` |
+
+El estado compartido de los eventos se gestiona con `EventsProvider` y el hook `useEvents`. `EventForm` reutiliza el hook `useForm`; el servicio `frontend/src/services/api.js` centraliza las peticiones HTTP. Las páginas se cargan de forma diferida con `lazy` y `Suspense`.
+
+### Ejecutar el frontend en local
+
+Requiere Node.js y npm. Primero, configura y arranca la API siguiendo la sección «Instalación y ejecución local de la API» de este README, usando una base de desarrollo o pruebas para operaciones que escriban datos.
+
+En una segunda terminal de PowerShell, desde la raíz:
+
+```powershell
+Set-Location frontend
+npm.cmd install
+Copy-Item .env.example .env
+```
+
+Edita `frontend/.env` para dirigir el frontend a la API local:
+
+```dotenv
+VITE_API_URL=http://localhost:4000/api
+```
+
+Arranca Vite:
+
+```powershell
+npm.cmd run dev
+```
+
+Vite muestra la dirección local en la terminal, normalmente `http://localhost:5173`. Si cambias `.env` con Vite en marcha, reinicia el servidor para que lea la nueva variable.
+
+Para comprobar el código y generar la versión de producción:
+
+```powershell
+npm.cmd run lint
+npm.cmd run build
+```
+
+### Variables de entorno del frontend
+
+| Variable | Archivo | Uso |
+|---|---|---|
+| `VITE_API_URL` | `frontend/.env` | URL base de la API; debe terminar en `/api`. En local usa `http://localhost:4000/api`; en producción usa `https://tedxgranada.vercel.app/api`. |
+
+La plantilla está en `frontend/.env.example`. Para Vercel, configura `VITE_API_URL` en las variables de entorno del proyecto frontend y vuelve a desplegarlo. Las variables `VITE_*` se incluyen en el código que recibe el navegador: no guardes contraseñas ni secretos en ellas. Los archivos `.env` reales no se suben a Git.
+
+### Endpoints usados por el frontend
+
+| Método | Endpoint | Uso |
+|---|---|---|
+| GET | `/api/events` | Cargar el listado de eventos |
+| POST | `/api/events` | Crear un evento |
+| PUT | `/api/events/:id` | Guardar cambios de un evento |
+| DELETE | `/api/events/:id` | Eliminar un evento |
+| GET | `/api/posts` | Cargar el listado de publicaciones |
+| POST | `/api/posts` | Crear una publicación |
+
+### Diagrama del flujo PEC 4
+
+```mermaid
+flowchart LR
+    Persona --> Navegador
+    Navegador --> Main[main.jsx]
+    Main --> Router[BrowserRouter]
+    Router --> App[App.jsx y rutas lazy]
+    App --> Eventos[EventsPage y CreateEventPage]
+    App --> Publicaciones[PostsPage]
+    Eventos --> Contexto[EventsProvider y useEvents]
+    Eventos --> FormularioEvento[EventForm y useForm]
+    Publicaciones --> FormularioPost[PostForm]
+    Eventos --> Servicio[services/api.js]
+    Publicaciones --> Servicio
+    Contexto --> Servicio
+    Servicio -->|fetch HTTP| API[API Express de la PEC 3]
+    API --> Rutas[Rutas y controladores]
+    Rutas --> Modelos[Modelos Mongoose]
+    Modelos --> Atlas[(MongoDB Atlas)]
+    Atlas -->|JSON| Servicio
+    Servicio -->|datos y errores| React[Estado de React]
+    React --> Navegador
+```
+
+Para desplegar el frontend, crea un proyecto Vercel con `frontend/` como **Root Directory**, configura `VITE_API_URL` con la URL desplegada de la API y comprueba las rutas `/`, `/events/new` y `/posts`. El frontend y el backend son proyectos desplegables por separado.
 
 ## Notas de seguridad y datos
 

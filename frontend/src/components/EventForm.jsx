@@ -1,7 +1,12 @@
-import { useState } from "react";
 import { EVENT_TYPES } from "@/constants";
+import useForm from "@/hooks/useForm";
+import {
+  formControlClass,
+  formLabelClass,
+  formSubmitButtonClass,
+} from "@/components/formStyles";
 
-// Agrupa los campos controlados y sirve para limpiar el formulario al crearlo.
+// Valores vacíos para crear un evento nuevo.
 const initialForm = {
   nombre: "",
   slug: "",
@@ -12,54 +17,82 @@ const initialForm = {
   lugarNombre: "",
 };
 
-function EventForm({ onCreate, disabled = false }) {
-  const [form, setForm] = useState(initialForm);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  // Actualiza el campo cuyo atributo name coincide con la propiedad del estado
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+// Cuando editamos, rellenamos el formulario con los datos del evento elegido.
+function getFormValues(event) {
+  if (!event) {
+    return initialForm;
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setSubmitting(true);
-    setError("");
+  return {
+    nombre: event.nombre ?? "",
+    slug: event.slug ?? "",
+    tipo: event.tipo ?? EVENT_TYPES[0],
+    anio: event.anio ?? "",
+    tematica: event.tematica ?? "",
+    descripcion: event.descripcion ?? "",
+    lugarNombre: event.lugar?.nombre ?? "",
+  };
+}
 
-    try {
-      // Adapta los valores del formulario al esquema que espera la API
-      /*
-      Los campos obligatorios se relacionan con el esquema del backend: nombre, slug, tipo, año, temática, descripción y 
-      ombre del lugar. EVENT_TYPES proporciona las opciones válidas para el tipo. 
-      El formulario se deshabilita mientras carga el listado y durante el envío.
-      */
-      await onCreate({
-        nombre: form.nombre.trim(),
-        slug: form.slug.trim(),
-        tipo: form.tipo,
-        anio: Number(form.anio),
-        tematica: form.tematica.trim(),
-        descripcion: form.descripcion.trim(),
-        lugar: { nombre: form.lugarNombre.trim() },
-      });
-      setForm(initialForm);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setSubmitting(false);
+function EventForm({
+  onCreate,
+  onUpdate,
+  eventToEdit = null,
+  onCancel,
+  disabled = false,
+}) {
+  const isEditing = Boolean(eventToEdit);
+  const {
+    values: form,
+    submitting,
+    error,
+    handleChange,
+    handleSubmit,
+  } = useForm(getFormValues(eventToEdit));
+
+  async function saveEvent(formValues) {
+    // El año se escribe como texto, pero lo enviamos como número.
+    // El nombre del recinto se guarda dentro del objeto lugar.
+    const eventData = {
+      nombre: formValues.nombre.trim(),
+      slug: formValues.slug.trim(),
+      tipo: formValues.tipo,
+      anio: Number(formValues.anio),
+      tematica: formValues.tematica.trim(),
+      descripcion: formValues.descripcion.trim(),
+      lugar: {
+        // Al editar, mantenemos los datos del lugar que este formulario no muestra.
+        ...(eventToEdit?.lugar || {}),
+        nombre: formValues.lugarNombre.trim(),
+      },
+    };
+
+    if (isEditing) {
+      await onUpdate(eventData);
+      onCancel();
+      return;
     }
+
+    await onCreate(eventData);
   }
 
   return (
-    <form className="event-form" onSubmit={handleSubmit}>
-      <h2>Crear un evento</h2>
-      <fieldset disabled={disabled || submitting}>
-        <div className="event-form-grid">
-          <label>
+    <form
+      className="my-5 grid w-full gap-5 rounded-xl border border-line bg-white p-5 shadow-card sm:p-8"
+      onSubmit={(event) => handleSubmit(event, saveEvent)}
+    >
+      <h2 className="m-0 text-2xl font-extrabold tracking-[-0.04em] text-ink">
+        {isEditing ? "Editar evento" : "Crear un evento"}
+      </h2>
+      <fieldset
+        className="grid gap-4 disabled:cursor-wait"
+        disabled={disabled || submitting}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className={formLabelClass}>
             Nombre
             <input
+              className={formControlClass}
               name="nombre"
               value={form.nombre}
               onChange={handleChange}
@@ -67,9 +100,10 @@ function EventForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Slug
             <input
+              className={formControlClass}
               name="slug"
               value={form.slug}
               onChange={handleChange}
@@ -77,9 +111,10 @@ function EventForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Tipo
             <select
+              className={formControlClass}
               name="tipo"
               value={form.tipo}
               onChange={handleChange}
@@ -93,9 +128,10 @@ function EventForm({ onCreate, disabled = false }) {
             </select>
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Año
             <input
+              className={formControlClass}
               name="anio"
               type="number"
               min="1900"
@@ -106,9 +142,10 @@ function EventForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Temática
             <input
+              className={formControlClass}
               name="tematica"
               value={form.tematica}
               onChange={handleChange}
@@ -116,9 +153,10 @@ function EventForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Lugar
             <input
+              className={formControlClass}
               name="lugarNombre"
               value={form.lugarNombre}
               onChange={handleChange}
@@ -127,9 +165,10 @@ function EventForm({ onCreate, disabled = false }) {
           </label>
         </div>
 
-        <label>
+        <label className={formLabelClass}>
           Descripción
           <textarea
+            className={`${formControlClass} min-h-28 resize-y`}
             name="descripcion"
             rows="4"
             value={form.descripcion}
@@ -138,14 +177,34 @@ function EventForm({ onCreate, disabled = false }) {
           />
         </label>
 
-        <button type="submit" disabled={disabled || submitting}>
-          {submitting ? "Creando..." : "Crear evento"}
+        <button
+          className={formSubmitButtonClass}
+          type="submit"
+          disabled={disabled || submitting}
+        >
+          {submitting
+            ? isEditing
+              ? "Guardando..."
+              : "Creando..."
+            : isEditing
+              ? "Guardar cambios"
+              : "Crear evento"}
         </button>
+
+        {isEditing && (
+          <button
+            className="min-h-10 justify-self-start rounded-md border border-line bg-white px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-brand-dark"
+            type="button"
+            onClick={onCancel}
+          >
+            Cancelar
+          </button>
+        )}
       </fieldset>
 
       {error && (
-        <p className="event-form-error" role="alert">
-          No se pudo crear el evento: {error}
+        <p className="m-0 rounded-md bg-red-50 p-3 text-sm text-red-800" role="alert">
+          No se pudo {isEditing ? "actualizar" : "crear"} el evento: {error}
         </p>
       )}
     </form>
