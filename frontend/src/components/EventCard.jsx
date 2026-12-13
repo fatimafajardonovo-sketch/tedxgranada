@@ -74,7 +74,7 @@ function EventCard({ eventId, onUpdate, onDelete, ...eventFields }) {
 
   if (state.editing) {
     return (
-      <li className="event-card event-card-editing">
+      <li className="min-w-0">
         <EventForm
           eventToEdit={event}
           onUpdate={handleUpdate}
@@ -85,36 +85,46 @@ function EventCard({ eventId, onUpdate, onDelete, ...eventFields }) {
   }
 
   return (
-    <li className="event-card">
+    <li className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-line/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-card sm:p-6">
       {imagenPortada && (
         <img
-          className="event-image"
+          className="-mx-5 mb-5 h-52 w-[calc(100%+2.5rem)] bg-soft object-cover sm:-mx-6 sm:w-[calc(100%+3rem)]"
           src={imagenPortada}
           alt={`Imagen de ${nombre}`}
           loading="lazy"
         />
       )}
-      <div className="event-heading">
-        <p>{tipo || "Evento TEDx"}</p>
-        {anio && <p>{anio}</p>}
+      <div className="flex justify-between gap-3 text-xs font-extrabold uppercase tracking-[0.08em] text-brand-dark">
+        <p className="mb-2">{tipo || "Evento TEDx"}</p>
+        {anio && <p className="mb-2">{anio}</p>}
       </div>
-      <h3>{nombre || "Evento sin nombre"}</h3>
-      {tematica && <p className="event-theme">{tematica}</p>}
-      {descripcion && <p>{descripcion}</p>}
-      <div className="event-details">
+      <h3 className="mb-2 text-xl font-extrabold leading-tight tracking-[-0.035em] text-ink">
+        {nombre || "Evento sin nombre"}
+      </h3>
+      {tematica && (
+        <p className="mb-2 font-semibold text-ink">{tematica}</p>
+      )}
+      {descripcion && (
+        <p className="line-clamp-4 text-sm text-muted">{descripcion}</p>
+      )}
+      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-sm text-muted">
         {eventDate && <span>{eventDate}</span>}
         {horaInicio && <span>{horaInicio}</span>}
         {lugar?.nombre && <span>{lugar.nombre}</span>}
         {lugar?.ciudad && <span>{lugar.ciudad}</span>}
       </div>
       {state.error && (
-        <p className="events-message events-error" role="alert">
+        <p
+          className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-800"
+          role="alert"
+        >
           No se pudo eliminar el evento: {state.error}
         </p>
       )}
-      <div className="event-actions">
+      <div className="mt-4 flex gap-2">
         <button
           type="button"
+          className="min-h-10 rounded-md border border-line px-3 py-2 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-brand-dark"
           onClick={() =>
             setState((currentState) => ({
               ...currentState,
@@ -127,7 +137,7 @@ function EventCard({ eventId, onUpdate, onDelete, ...eventFields }) {
         </button>
         <button
           type="button"
-          className="event-delete-button"
+          className="min-h-10 rounded-md border border-red-200 px-3 py-2 text-sm font-bold text-red-800 transition-colors hover:border-red-500 hover:bg-red-50"
           disabled={state.deleting}
           onClick={handleDelete}
         >
