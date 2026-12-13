@@ -94,6 +94,45 @@
   opacity: 0.65;
 }
 
+.event-form .event-form-cancel {
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  background: transparent;
+}
+
+.event-card-editing {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.event-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.event-actions button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-actions .event-delete-button {
+  border-color: #a32121;
+  color: #a32121;
+}
+
+.event-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .event-form-error {
   margin-top: 16px;
   color: #a32121;
