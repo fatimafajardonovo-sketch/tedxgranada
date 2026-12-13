@@ -1,5 +1,6 @@
 import { useState } from "react";
 import EventForm from "@/components/EventForm";
+import { Link } from "react-router-dom";
 
 function formatDate(date) {
   if (!date) {
@@ -122,9 +123,15 @@ function EventCard({ eventId, onUpdate, onDelete, ...eventFields }) {
         </p>
       )}
       <div className="mt-4 flex gap-2">
+        <Link
+          className="inline-flex min-h-10 items-center rounded-md bg-brand px-3 py-2 text-sm font-bold text-white no-underline transition-colors hover:bg-brand-dark active:bg-brand-dark"
+          to={`/events/${event.slug || eventId}`}
+        >
+          Ver evento
+        </Link>
         <button
           type="button"
-          className="min-h-10 rounded-md border border-line px-3 py-2 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-brand-dark"
+          className="min-h-10 rounded-md border border-line px-3 py-2 text-sm font-bold text-ink transition-colors hover:border-brand hover:text-brand-dark active:bg-soft"
           onClick={() =>
             setState((currentState) => ({
               ...currentState,
@@ -137,7 +144,7 @@ function EventCard({ eventId, onUpdate, onDelete, ...eventFields }) {
         </button>
         <button
           type="button"
-          className="min-h-10 rounded-md border border-red-200 px-3 py-2 text-sm font-bold text-red-800 transition-colors hover:border-red-500 hover:bg-red-50"
+          className="min-h-10 rounded-md border border-red-200 px-3 py-2 text-sm font-bold text-red-800 transition-colors hover:border-red-500 hover:bg-red-50 active:bg-red-100"
           disabled={state.deleting}
           onClick={handleDelete}
         >
