@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { EVENT_TYPES } from "@/constants";
+import useForm from "@/hooks/useForm";
 
-// Agrupa los campos controlados y sirve para limpiar el formulario al crearlo.
+// Valores vacíos para crear un evento nuevo.
 const initialForm = {
   nombre: "",
   slug: "",
@@ -12,7 +12,7 @@ const initialForm = {
   lugarNombre: "",
 };
 
-// Usa campos vacíos al crear y precarga los datos existentes al editar.
+// Cuando editamos, rellenamos el formulario con los datos del evento elegido.
 function getFormValues(event) {
   if (!event) {
     return initialForm;
@@ -37,71 +37,46 @@ function EventForm({
   disabled = false,
 }) {
   const isEditing = Boolean(eventToEdit);
-  // Un único estado agrupa valores, envío y error del formulario.
-  const [state, setState] = useState({
-    form: getFormValues(eventToEdit),
-    submitting: false,
-    error: "",
-  });
-  const { form, submitting, error } = state;
+  const {
+    values: form,
+    submitting,
+    error,
+    handleChange,
+    handleSubmit,
+  } = useForm(getFormValues(eventToEdit));
 
-  // Actualiza el campo cuyo atributo name coincide con la propiedad del estado
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setState((currentState) => ({
-      ...currentState,
-      form: { ...currentState.form, [name]: value },
-    }));
-  }
+  async function saveEvent(formValues) {
+    // El año se escribe como texto, pero lo enviamos como número.
+    // El nombre del recinto se guarda dentro del objeto lugar.
+    const eventData = {
+      nombre: formValues.nombre.trim(),
+      slug: formValues.slug.trim(),
+      tipo: formValues.tipo,
+      anio: Number(formValues.anio),
+      tematica: formValues.tematica.trim(),
+      descripcion: formValues.descripcion.trim(),
+      lugar: {
+        // Al editar, mantenemos los datos del lugar que este formulario no muestra.
+        ...(eventToEdit?.lugar || {}),
+        nombre: formValues.lugarNombre.trim(),
+      },
+    };
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    // Bloquea el formulario y borra el error anterior antes del envío.
-    setState((currentState) => ({
-      ...currentState,
-      submitting: true,
-      error: "",
-    }));
-
-    try {
-      // Adapta los valores del formulario al esquema que espera la API
-      const eventData = {
-        nombre: form.nombre.trim(),
-        slug: form.slug.trim(),
-        tipo: form.tipo,
-        anio: Number(form.anio),
-        tematica: form.tematica.trim(),
-        descripcion: form.descripcion.trim(),
-        lugar: {
-          // Conserva otros datos del lugar que el formulario no permite editar.
-          ...(eventToEdit?.lugar || {}),
-          nombre: form.lugarNombre.trim(),
-        },
-      };
-
-      if (isEditing) {
-        // En edición se envía el ID y se cierra el formulario solo si el PUT funciona.
-        await onUpdate(eventToEdit._id, eventData);
-        onCancel();
-      } else {
-        await onCreate(eventData);
-        // Al crear, deja los campos listos para añadir otro evento.
-        setState((currentState) => ({ ...currentState, form: initialForm }));
-      }
-    } catch (requestError) {
-      setState((currentState) => ({
-        ...currentState,
-        error: requestError.message,
-      }));
-    } finally {
-      setState((currentState) => ({ ...currentState, submitting: false }));
+    if (isEditing) {
+      await onUpdate(eventData);
+      onCancel();
+      return;
     }
+
+    await onCreate(eventData);
   }
 
   return (
-    <form className="event-form" onSubmit={handleSubmit}>
+    <form
+      className="event-form"
+      onSubmit={(event) => handleSubmit(event, saveEvent)}
+    >
       <h2>{isEditing ? "Editar evento" : "Crear un evento"}</h2>
-      {/* El padre puede desactivarlo mientras carga el GET; submitting lo bloquea durante POST/PUT. */}
       <fieldset disabled={disabled || submitting}>
         <div className="event-form-grid">
           <label>
