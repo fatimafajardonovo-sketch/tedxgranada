@@ -162,10 +162,10 @@ function EventDetailPage() {
                       horaInicio,
                       duracionMinutos,
                       tipo,
-                    }, index) => (
+                    }) => (
                       <li
                         className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[6rem_1fr] sm:p-5"
-                        key={`${orden || index}-${titulo}`}
+                        key={orden}
                       >
                         <div className="text-sm font-extrabold text-brand-dark">
                           {horaInicio || "En agenda"}
