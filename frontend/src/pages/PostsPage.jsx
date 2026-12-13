@@ -1,60 +1,14 @@
-import { useEffect, useState } from "react";
-import { createPost, getPosts } from "@/services/api";
 import PostList from "@/components/PostList";
 import PostForm from "@/components/PostForm";
+import usePageMetadata from "@/hooks/usePageMetadata";
+import usePosts from "@/hooks/usePosts";
 
 function PostsPage() {
-  // Aquí guardamos lo que necesita esta página:
-  // los posts que llegaron, si todavía estamos esperando y si hubo algún error.
-  const [state, setState] = useState({
-    posts: [],
-    cargando: true,
-    error: null,
-  });
-  const { posts, cargando, error } = state;
-
-  // Al abrir esta página, pedimos los posts reales al servidor.
-  // El [] indica que esta carga se hace una vez, al entrar en la página.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getPosts({ signal: controller.signal })
-      .then((data) => {
-        // Si todo va bien, guardamos los posts recibidos para que React los muestre.
-        setState((currentState) => ({ ...currentState, posts: data }));
-      })
-      .catch((requestError) => {
-        // Si algo falla, guardamos el mensaje para poder enseñárselo a la persona usuaria.
-        // Si salimos de la página y cancelamos la petición, no mostramos un error.
-        if (requestError.name !== "AbortError") {
-          setState((currentState) => ({
-            ...currentState,
-            error: requestError.message,
-          }));
-        }
-      })
-      .finally(() => {
-        // Tanto si funciona como si falla, dejamos de mostrar "cargando".
-        // Si la petición se canceló al salir, ya no hace falta actualizar la página.
-        if (!controller.signal.aborted) {
-          setState((currentState) => ({ ...currentState, cargando: false }));
-        }
-      });
-
-    // Si nos vamos de esta página antes de recibir respuesta, cancelamos la petición.
-    return () => controller.abort();
-  }, []);
-
-  // Esta función se la pasamos al formulario.
-  // Primero guarda el post en el servidor y, cuando vuelve creado, lo añade a la lista.
-  async function handleCreate(newPost) {
-    const createdPost = await createPost(newPost);
-    setState((currentState) => ({
-      ...currentState,
-      // Conservamos los posts que ya teníamos y ponemos el nuevo al principio.
-      posts: [createdPost, ...currentState.posts],
-    }));
-  }
+  const { posts, loading, error, addPost } = usePosts();
+  usePageMetadata(
+    "El Journal",
+    "Ideas, historias y reflexiones de la comunidad TEDxGranada.",
+  );
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
@@ -95,7 +49,7 @@ function PostsPage() {
           </div>
         </div>
 
-        {cargando && (
+        {loading && (
           <p
             className="rounded-lg border border-dashed border-line bg-white/70 p-6 text-center text-muted"
             role="status"
@@ -113,7 +67,7 @@ function PostsPage() {
           </p>
         )}
 
-        {!cargando && !error && <PostList posts={posts} />}
+        {!loading && !error && <PostList posts={posts} />}
       </section>
 
       <section
@@ -135,10 +89,10 @@ function PostsPage() {
           </p>
         </div>
         <details className="min-w-0">
-          <summary className="w-fit cursor-pointer list-none rounded-md bg-brand px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-dark [&::-webkit-details-marker]:hidden">
+          <summary className="w-fit cursor-pointer list-none rounded-md bg-brand px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-dark active:bg-brand-dark [&::-webkit-details-marker]:hidden">
             Crear publicación
           </summary>
-          <PostForm onCreate={handleCreate} disabled={cargando} />
+          <PostForm onCreate={addPost} disabled={loading} />
         </details>
       </section>
     </main>
