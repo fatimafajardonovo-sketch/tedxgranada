@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import usePageMetadata from "@/hooks/usePageMetadata";
 import usePosts from "@/hooks/usePosts";
 
-const markdownComponents = {
+const MARKDOWN_COMPONENTS = {
   h1: ({ children }) => (
     <h2 className="mb-4 mt-10 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
       {children}
@@ -168,7 +168,7 @@ function PostDetailPage() {
         )}
 
         <div className="mx-auto mt-8 max-w-3xl">
-          <Markdown components={markdownComponents}>
+          <Markdown components={MARKDOWN_COMPONENTS}>
             {post.contenido || post.extracto || ""}
           </Markdown>
           <footer className="mt-10 border-t border-line pt-6">
