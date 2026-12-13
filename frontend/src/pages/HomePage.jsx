@@ -205,47 +205,61 @@ function HomePage() {
         )}
         {!eventsLoading && !eventsError && recentEvents.length > 0 && (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recentEvents.map((event) => (
-              <li
-                className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line/80 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-card"
-                key={event._id}
-              >
-                <Link
-                  aria-label={`Ver evento ${event.nombre}`}
-                  className="flex h-full flex-col text-ink no-underline focus-visible:outline-offset-[-3px]"
-                  to={`/events/${event.slug || event._id}`}
+            {recentEvents.map(
+              ({
+                _id,
+                nombre,
+                slug,
+                imagenPortada,
+                tipo,
+                anio,
+                tematica,
+                fecha,
+                lugar,
+              }) => (
+                <li
+                  className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line/80 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-card"
+                  key={_id}
                 >
-                  {event.imagenPortada ? (
-                    <img
-                      alt={`Imagen de ${event.nombre}`}
-                      className="aspect-[16/9] w-full bg-soft object-cover"
-                      loading="lazy"
-                      src={event.imagenPortada}
-                    />
-                  ) : (
-                    <div className="grid aspect-[16/9] place-items-center bg-gradient-to-br from-ink to-brand text-xl font-extrabold text-white">
-                      TEDxGranada
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.08em] text-brand-dark">
-                      {event.tipo || "Evento TEDx"}
-                      {event.anio ? ` · ${event.anio}` : ""}
-                    </p>
-                    <h3 className="m-0 text-xl font-extrabold leading-tight tracking-[-0.035em]">
-                      {event.nombre}
-                    </h3>
-                    {event.tematica && (
-                      <p className="mb-0 mt-2 text-sm text-muted">{event.tematica}</p>
+                  <Link
+                    aria-label={`Ver evento ${nombre}`}
+                    className="flex h-full flex-col text-ink no-underline focus-visible:outline-offset-[-3px]"
+                    to={`/events/${slug || _id}`}
+                  >
+                    {imagenPortada ? (
+                      <img
+                        alt={`Imagen de ${nombre}`}
+                        className="aspect-[16/9] w-full bg-soft object-cover"
+                        loading="lazy"
+                        src={imagenPortada}
+                      />
+                    ) : (
+                      <div className="grid aspect-[16/9] place-items-center bg-gradient-to-br from-ink to-brand text-xl font-extrabold text-white">
+                        TEDxGranada
+                      </div>
                     )}
-                    <p className="mb-0 mt-auto pt-5 text-sm font-bold text-brand-dark">
-                      {formatDate(event.fecha) || event.lugar?.ciudad || "Ver edición"}
-                      <span aria-hidden="true" className="ml-2">↗</span>
-                    </p>
-                  </div>
-                </Link>
-              </li>
-            ))}
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.08em] text-brand-dark">
+                        {tipo || "Evento TEDx"}
+                        {anio ? ` · ${anio}` : ""}
+                      </p>
+                      <h3 className="m-0 text-xl font-extrabold leading-tight tracking-[-0.035em]">
+                        {nombre}
+                      </h3>
+                      {tematica && (
+                        <p className="mb-0 mt-2 text-sm text-muted">
+                          {tematica}
+                        </p>
+                      )}
+                      <p className="mb-0 mt-auto pt-5 text-sm font-bold text-brand-dark">
+                        {formatDate(fecha) || lugar?.ciudad || "Ver edición"}
+                        <span aria-hidden="true" className="ml-2">↗</span>
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ),
+            )}
           </ul>
         )}
       </section>

@@ -155,27 +155,35 @@ function EventDetailPage() {
                   Programa del evento
                 </h2>
                 <ol className="mt-5 space-y-3">
-                  {program.map((item, index) => (
-                    <li
-                      className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[6rem_1fr] sm:p-5"
-                      key={`${item.orden || index}-${item.titulo}`}
-                    >
-                      <div className="text-sm font-extrabold text-brand-dark">
-                        {item.horaInicio || "En agenda"}
-                        {item.duracionMinutos
-                          ? ` · ${item.duracionMinutos} min`
-                          : ""}
-                      </div>
-                      <div>
-                        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">
-                          {(item.tipo || "actividad").replaceAll("_", " ")}
-                        </p>
-                        <h3 className="m-0 text-lg font-bold text-ink">
-                          {item.titulo}
-                        </h3>
-                      </div>
-                    </li>
-                  ))}
+                  {program.map(
+                    ({
+                      orden,
+                      titulo,
+                      horaInicio,
+                      duracionMinutos,
+                      tipo,
+                    }, index) => (
+                      <li
+                        className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[6rem_1fr] sm:p-5"
+                        key={`${orden || index}-${titulo}`}
+                      >
+                        <div className="text-sm font-extrabold text-brand-dark">
+                          {horaInicio || "En agenda"}
+                          {duracionMinutos
+                            ? ` · ${duracionMinutos} min`
+                            : ""}
+                        </div>
+                        <div>
+                          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">
+                            {(tipo || "actividad").replaceAll("_", " ")}
+                          </p>
+                          <h3 className="m-0 text-lg font-bold text-ink">
+                            {titulo}
+                          </h3>
+                        </div>
+                      </li>
+                    ),
+                  )}
                 </ol>
               </section>
             )}
