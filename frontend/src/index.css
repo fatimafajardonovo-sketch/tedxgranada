@@ -6,11 +6,13 @@
   --color-muted: #746b67;
   --color-paper: #faf7f4;
   --color-surface: #ffffff;
+  --color-control: #fffdfa;
   --color-soft: #f2ece7;
   --color-line: #e8dfd9;
   --color-brand: #e31837;
   --color-brand-dark: #bc001e;
   --shadow-card: 0 14px 36px rgba(45, 28, 22, 0.08);
+  --shadow-cta: 0.125rem 0.125rem 0 var(--color-ink);
 }
 
 @layer base {
@@ -25,7 +27,7 @@
   }
 
   body {
-    @apply m-0 min-h-screen min-w-80 bg-paper text-ink;
+    @apply m-0 min-h-screen bg-paper text-ink;
   }
 
   button,

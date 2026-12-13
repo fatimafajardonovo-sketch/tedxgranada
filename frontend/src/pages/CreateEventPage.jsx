@@ -1,15 +1,20 @@
 import { useNavigate } from "react-router-dom";
 import EventForm from "@/components/EventForm";
 import useEvents from "@/hooks/useEvents";
+import usePageMetadata from "@/hooks/usePageMetadata";
 
 function CreateEventPage() {
   const { addEvent, loading } = useEvents();
   const navigate = useNavigate();
+  usePageMetadata(
+    "Crear un evento",
+    "Añade una edición a la lista de eventos de TEDxGranada.",
+  );
 
-  // Cuando el evento queda guardado, volvemos a la página del listado.
+  // Cuando el evento queda guardado, volvemos al archivo de ediciones.
   async function handleCreate(eventData) {
     await addEvent(eventData);
-    navigate("/", { replace: true });
+    navigate("/events", { replace: true });
   }
 
   return (
