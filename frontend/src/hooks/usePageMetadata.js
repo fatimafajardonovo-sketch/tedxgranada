@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 
-const defaultTitle = "TEDxGranada | Ideas que merece la pena difundir";
-const defaultDescription =
+const DEFAULT_TITLE = "TEDxGranada | Ideas que merece la pena difundir";
+const DEFAULT_DESCRIPTION =
   "TEDxGranada comparte desde Granada ideas que inspiran, conectan y abren nuevas conversaciones.";
 
-function usePageMetadata(title, description = defaultDescription) {
-  const pageTitle = title ? `${title} | TEDxGranada` : defaultTitle;
+function usePageMetadata(title, description = DEFAULT_DESCRIPTION) {
+  const pageTitle = title ? `${title} | TEDxGranada` : DEFAULT_TITLE;
 
   useEffect(() => {
     const descriptionMeta = document.querySelector('meta[name="description"]');
@@ -22,10 +22,10 @@ function usePageMetadata(title, description = defaultDescription) {
     openGraphDescriptionMeta?.setAttribute("content", description);
 
     return () => {
-      document.title = defaultTitle;
-      descriptionMeta?.setAttribute("content", defaultDescription);
-      openGraphTitleMeta?.setAttribute("content", defaultTitle);
-      openGraphDescriptionMeta?.setAttribute("content", defaultDescription);
+      document.title = DEFAULT_TITLE;
+      descriptionMeta?.setAttribute("content", DEFAULT_DESCRIPTION);
+      openGraphTitleMeta?.setAttribute("content", DEFAULT_TITLE);
+      openGraphDescriptionMeta?.setAttribute("content", DEFAULT_DESCRIPTION);
     };
   }, [description, pageTitle]);
 }

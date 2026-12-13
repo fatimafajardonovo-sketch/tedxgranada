@@ -7,7 +7,7 @@ import {
 } from "@/components/formStyles";
 
 // Valores vacíos para crear un evento nuevo.
-const initialForm = {
+const INITIAL_FORM = {
   nombre: "",
   slug: "",
   tipo: EVENT_TYPES[0],
@@ -20,7 +20,7 @@ const initialForm = {
 // Cuando editamos, rellenamos el formulario con los datos del evento elegido.
 function getFormValues(event) {
   if (!event) {
-    return initialForm;
+    return INITIAL_FORM;
   }
 
   return {

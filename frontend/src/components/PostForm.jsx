@@ -7,7 +7,7 @@ import {
 
 // Así empiezan los campos cuando abrimos el formulario y así se limpian después de crear un post.
 // Escribimos las etiquetas en una caja de texto y luego las separamos por comas.
-const initialForm = {
+const INITIAL_FORM = {
   titulo: "",
   slug: "",
   contenido: "",
@@ -20,7 +20,7 @@ const initialForm = {
 };
 
 // Son las categorías que podemos elegir; tienen que coincidir con las aceptadas por el servidor.
-const categories = [
+const POST_CATEGORIES = [
   "anuncio",
   "entrevista",
   "consejos",
@@ -34,7 +34,7 @@ const categories = [
 function PostForm({ onCreate, disabled = false }) {
   // Guardamos en un solo sitio lo que se escribe, si estamos guardando y si aparece un error.
   const [state, setState] = useState({
-    values: initialForm,
+    values: INITIAL_FORM,
     submitting: false,
     error: null,
   });
@@ -82,7 +82,7 @@ function PostForm({ onCreate, disabled = false }) {
       // Pedimos a PostsPage que lo guarde. Esa página se comunica con la API.
       await onCreate(newPost);
       // Si se guardó bien, dejamos el formulario vacío para poder usarlo otra vez.
-      setState({ values: initialForm, submitting: false, error: null });
+      setState({ values: INITIAL_FORM, submitting: false, error: null });
     } catch (requestError) {
       // Si no se pudo guardar, dejamos los datos escritos y mostramos qué falló.
       setState((currentState) => ({
@@ -140,7 +140,7 @@ function PostForm({ onCreate, disabled = false }) {
               required
             >
               {/* Creamos una opción del desplegable por cada categoría permitida. */}
-              {categories.map((category) => (
+              {POST_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>
