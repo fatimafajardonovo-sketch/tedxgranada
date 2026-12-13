@@ -17,7 +17,7 @@ function EventForm({ onCreate, disabled = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Actualiza el campo cuyo atributo name coincide con la propiedad del estado.
+  // Actualiza el campo cuyo atributo name coincide con la propiedad del estado
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((currentForm) => ({ ...currentForm, [name]: value }));
@@ -29,7 +29,12 @@ function EventForm({ onCreate, disabled = false }) {
     setError("");
 
     try {
-      // Adapta los valores del formulario al esquema que espera la API.
+      // Adapta los valores del formulario al esquema que espera la API
+      /*
+      Los campos obligatorios se relacionan con el esquema del backend: nombre, slug, tipo, año, temática, descripción y 
+      ombre del lugar. EVENT_TYPES proporciona las opciones válidas para el tipo. 
+      El formulario se deshabilita mientras carga el listado y durante el envío.
+      */
       await onCreate({
         nombre: form.nombre.trim(),
         slug: form.slug.trim(),

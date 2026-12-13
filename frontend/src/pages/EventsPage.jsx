@@ -1,3 +1,9 @@
+/* En EventsPage.jsx se gestionan los eventos y los estados de la pantalla:
+
+events guarda la lista que devuelve el backend.
+cargando indica si sigue pendiente la petición inicial.
+error guarda el mensaje cuando una operación falla. */
+
 import { useEffect, useState } from "react";
 import { createEvent, getEvents } from "@/services/api";
 import EventForm from "@/components/EventForm";
@@ -8,7 +14,10 @@ function EventsPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  // GET: carga los eventos al montar y cancela la petición al desmontar.
+  // GET: carga los eventos al montar y cancela la petición al desmontar
+  /* useEffect llama a getEvents(). Si la respuesta llega correctamente, guarda los eventos; si falla, muestra el error. 
+  El AbortController cancela la petición si la página se desmonta, para no intentar actualizar un componente que ya no está activo. */
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -30,6 +39,9 @@ function EventsPage() {
     return () => controller.abort();
   }, []);
 
+// La función handleCreate recibe del formulario los datos nuevos, llama a createEvent() y, 
+// cuando el backend devuelve el evento creado, lo añade al principio de la lista.
+// Así aparece en pantalla sin volver a cargar la página.
   // POST: crea el evento y lo añade al principio de la lista.
   async function handleCreate(newEvent) {
     const createdEvent = await createEvent(newEvent);
