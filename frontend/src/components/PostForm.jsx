@@ -1,4 +1,9 @@
 import { useState } from "react";
+import {
+  formControlClass,
+  formLabelClass,
+  formSubmitButtonClass,
+} from "@/components/formStyles";
 
 // Así empiezan los campos cuando abrimos el formulario y así se limpian después de crear un post.
 // Escribimos las etiquetas en una caja de texto y luego las separamos por comas.
@@ -91,15 +96,24 @@ function PostForm({ onCreate, disabled = false }) {
   }
 
   return (
-    <form className="event-form" onSubmit={handleSubmit}>
-      <h2>Crear una publicación</h2>
+    <form
+      className="my-5 grid w-full gap-5 rounded-xl border border-line bg-white p-5 text-ink shadow-card sm:p-8"
+      onSubmit={handleSubmit}
+    >
+      <h2 className="m-0 text-2xl font-extrabold tracking-[-0.04em] text-ink">
+        Crear una publicación
+      </h2>
       {/* Desactivamos los campos mientras carga la página o se está guardando el post. */}
-      <fieldset disabled={disabled || submitting}>
-        <div className="event-form-grid">
+      <fieldset
+        className="grid gap-4 disabled:cursor-wait"
+        disabled={disabled || submitting}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Datos principales: título, dirección corta, categoría y fecha de publicación. */}
-          <label>
+          <label className={formLabelClass}>
             Título
             <input
+              className={formControlClass}
               name="titulo"
               value={values.titulo}
               onChange={handleChange}
@@ -107,9 +121,10 @@ function PostForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Slug
             <input
+              className={formControlClass}
               name="slug"
               value={values.slug}
               onChange={handleChange}
@@ -117,9 +132,10 @@ function PostForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Categoría
             <select
+              className={formControlClass}
               name="categoria"
               value={values.categoria}
               onChange={handleChange}
@@ -134,9 +150,10 @@ function PostForm({ onCreate, disabled = false }) {
             </select>
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Fecha de publicación
             <input
+              className={formControlClass}
               type="date"
               name="fechaPublicacion"
               value={values.fechaPublicacion}
@@ -145,10 +162,11 @@ function PostForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             ID MongoDB del autor
             {/* Aquí indicamos quién firma el post usando el ID de su usuario. */}
             <input
+              className={formControlClass}
               name="autor"
               value={values.autor}
               onChange={handleChange}
@@ -158,9 +176,10 @@ function PostForm({ onCreate, disabled = false }) {
             />
           </label>
 
-          <label>
+          <label className={formLabelClass}>
             Etiquetas (separadas por comas)
             <input
+              className={formControlClass}
               name="etiquetas"
               value={values.etiquetas}
               onChange={handleChange}
@@ -168,9 +187,10 @@ function PostForm({ onCreate, disabled = false }) {
           </label>
         </div>
 
-        <label>
+        <label className={formLabelClass}>
           Extracto
           <textarea
+            className={`${formControlClass} min-h-20 resize-y`}
             name="extracto"
             value={values.extracto}
             onChange={handleChange}
@@ -178,9 +198,10 @@ function PostForm({ onCreate, disabled = false }) {
           />
         </label>
 
-        <label>
+        <label className={formLabelClass}>
           Contenido
           <textarea
+            className={`${formControlClass} min-h-36 resize-y`}
             name="contenido"
             value={values.contenido}
             onChange={handleChange}
@@ -189,8 +210,9 @@ function PostForm({ onCreate, disabled = false }) {
           />
         </label>
 
-        <label className="post-published-control">
+        <label className="flex items-center gap-2 text-sm font-bold text-ink">
           <input
+            className="h-4 w-4 accent-brand"
             type="checkbox"
             name="publicado"
             checked={values.publicado}
@@ -200,14 +222,17 @@ function PostForm({ onCreate, disabled = false }) {
           Publicar inmediatamente
         </label>
 
-        <button type="submit">
+        <button className={formSubmitButtonClass} type="submit">
           {submitting ? "Guardando..." : "Crear publicación"}
         </button>
       </fieldset>
 
       {/* Si ocurre un error al guardar, lo explicamos debajo del formulario. */}
       {error && (
-        <p className="event-form-error" role="alert">
+        <p
+          className="m-0 rounded-md bg-red-50 p-3 text-sm text-red-800"
+          role="alert"
+        >
           No se pudo crear la publicación: {error}
         </p>
       )}
