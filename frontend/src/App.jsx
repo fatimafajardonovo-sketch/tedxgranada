@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import "./App.css";
 
 const EventsPage = lazy(() => import("@/pages/EventsPage"));
+const PostsPage = lazy(() => import("@/pages/PostsPage"));
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         >
           <Routes>
             <Route path="/" element={<EventsPage />} />
+            <Route path="/posts" element={<PostsPage />} />
           </Routes>
         </Suspense>
       </>

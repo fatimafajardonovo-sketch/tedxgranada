@@ -1,3 +1,13 @@
+import { Link } from "react-router-dom";
+
 export default function Header() {
-  return <h1>TEDxGranada</h1>;
+  return (
+    <header className="app-header">
+      <h1>TEDxGranada</h1>
+      <nav aria-label="Navegación principal" className="app-nav">
+        <Link to="/">Eventos</Link>
+        <Link to="/posts">Publicaciones</Link>
+      </nav>
+    </header>
+  );
 }
