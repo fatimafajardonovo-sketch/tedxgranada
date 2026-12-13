@@ -55,12 +55,12 @@ export function deleteEvent(id) {
   return request(`/events/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-// GET /api/posts: obtiene la lista de publicaciones
+// Pide al servidor la lista de posts. También puede cancelar el pedido si salimos de la página.
 export function getPosts({ signal } = {}) {
   return request("/posts", { signal });
 }
 
-// POST /api/posts: crea una publicación con los datos 
+// Envía al servidor los datos del formulario y devuelve el post que se acaba de crear.
 export function createPost(post) {
   return request("/posts", { 
     method: "POST", 
