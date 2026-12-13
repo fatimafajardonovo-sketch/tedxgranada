@@ -194,7 +194,7 @@ La aplicación de `frontend/` consume la API descrita arriba. Los listados se ca
 | `/events/new` | Formulario para crear un evento con `POST /api/events`; al guardarlo vuelve al listado |
 | `/posts` | Lista publicaciones desde `GET /api/posts` y permite crear con `POST /api/posts` |
 
-El estado compartido de los eventos se gestiona con `EventsProvider` y el hook `useEvents`. `EventForm` reutiliza el hook `useForm`; el servicio `frontend/src/services/api.js` centraliza las peticiones HTTP. Las páginas se cargan de forma diferida con `lazy` y `Suspense`.
+El estado compartido de eventos y publicaciones se gestiona con `EventsProvider` y `PostsProvider`, accesibles mediante `useEvents` y `usePosts`; así se reutilizan los datos al navegar sin repetir las peticiones GET. `EventForm` reutiliza el hook `useForm`; el servicio `frontend/src/services/api.js` centraliza las peticiones HTTP. Las páginas se cargan de forma diferida con `lazy` y `Suspense`.
 
 ### Ejecutar el frontend en local
 
@@ -256,14 +256,17 @@ flowchart LR
     Navegador --> Main[main.jsx]
     Main --> Router[BrowserRouter]
     Router --> App[App.jsx y rutas lazy]
-    App --> Eventos[EventsPage y CreateEventPage]
-    App --> Publicaciones[PostsPage]
+    App --> Home[HomePage]
+    App --> Eventos[EventsPage, EventDetailPage y CreateEventPage]
+    App --> Publicaciones[PostsPage y PostDetailPage]
     Eventos --> Contexto[EventsProvider y useEvents]
+    Publicaciones --> ContextoPosts[PostsProvider y usePosts]
     Eventos --> FormularioEvento[EventForm y useForm]
     Publicaciones --> FormularioPost[PostForm]
     Eventos --> Servicio[services/api.js]
     Publicaciones --> Servicio
     Contexto --> Servicio
+    ContextoPosts --> Servicio
     Servicio -->|fetch HTTP| API[API Express de la PEC 3]
     API --> Rutas[Rutas y controladores]
     Rutas --> Modelos[Modelos Mongoose]
@@ -273,7 +276,7 @@ flowchart LR
     React --> Navegador
 ```
 
-Para desplegar el frontend, crea un proyecto Vercel con `frontend/` como **Root Directory**, configura `VITE_API_URL` con la URL desplegada de la API y comprueba las rutas `/`, `/events/new` y `/posts`. El frontend y el backend son proyectos desplegables por separado.
+Para desplegar el frontend, crea un proyecto Vercel con `frontend/` como **Root Directory**, configura `VITE_API_URL` con la URL desplegada de la API y comprueba las rutas `/`, `/events`, `/events/new`, `/posts` y las rutas de detalle. El frontend y el backend son proyectos desplegables por separado.
 
 ## Notas de seguridad y datos
 

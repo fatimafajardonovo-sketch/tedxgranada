@@ -7,32 +7,37 @@ Aplicación React que consume la API REST de TEDxGranada (PEC 3). Los eventos y 
 - Listado de eventos mediante `GET /api/events`.
 - Creación, edición y eliminación de eventos mediante `POST`, `PUT` y `DELETE`.
 - Listado de publicaciones mediante `GET /api/posts` y creación con `POST /api/posts`.
+- Detalles de eventos y publicaciones enlazados desde sus tarjetas.
 - Estados de carga y error para las peticiones.
 - Componentes reutilizables, rutas de React y un servicio común para las peticiones HTTP.
+- Contenido de publicaciones renderizado como Markdown con `react-markdown`.
 - Interfaz adaptable a escritorio y móvil, maquetada con Tailwind CSS.
 
 ## Rutas
 
 | Ruta | Página |
 |---|---|
-| `/` | Listado de eventos |
-| `/events/new` | Formulario para crear un evento; al guardarlo vuelve al listado |
+| `/` | Portada con edición destacada, eventos y publicaciones recientes |
+| `/events` | Archivo de eventos |
+| `/events/:slug` | Detalle de un evento |
+| `/events/new` | Formulario para crear un evento; al guardarlo vuelve al archivo |
 | `/posts` | Listado y formulario de creación de publicaciones |
+| `/posts/:slug` | Detalle de una publicación |
 
 ## Estructura principal
 
 ```text
 src/
 ├── components/       Tarjetas, listas, formularios y navegación
-├── context/          Estado compartido de eventos
-├── hooks/            Hooks useEvents y useForm
-├── pages/            Páginas de eventos, creación y publicaciones
+├── context/          Estado compartido de eventos y publicaciones
+├── hooks/            Hooks de datos, formularios y metadatos
+├── pages/            Portada, listados, detalles y formularios
 ├── services/api.js   Peticiones a la API
 ├── App.jsx           Rutas con carga diferida y Suspense
-└── main.jsx          BrowserRouter y EventsProvider
+└── main.jsx          BrowserRouter y proveedores de datos
 ```
 
-`EventsProvider` carga y comparte los eventos. `useEvents` permite acceder a ese estado. `EventForm` usa `useForm` para agrupar los campos, el envío y los errores. `services/api.js` construye las peticiones y utiliza `VITE_API_URL` como dirección base.
+`EventsProvider` y `PostsProvider` cargan cada colección una sola vez y comparten sus datos entre páginas, evitando repetir los GET al navegar. `useEvents` y `usePosts` permiten acceder a esos estados. `EventForm` usa `useForm` para agrupar los campos, el envío y los errores; `usePageMetadata` actualiza el título y la descripción de cada ruta. `services/api.js` construye las peticiones y utiliza `VITE_API_URL` como dirección base.
 
 Los estilos se construyen con clases de utilidad de Tailwind CSS. La integración con Vite está en `vite.config.js` y los colores compartidos del proyecto se definen en `src/index.css`.
 
@@ -100,10 +105,13 @@ flowchart LR
     App --> Pages[Páginas React]
     Pages --> Components[Formularios y listas]
     Pages --> UseEvents[useEvents]
+    Pages --> UsePosts[usePosts]
     Components --> UseForm[useForm]
     UseEvents --> Context[EventsProvider]
+    UsePosts --> PostsContext[PostsProvider]
     Pages --> Service[services/api.js]
     Context --> Service
+    PostsContext --> Service
     Service -->|fetch| API[API Express]
     API --> Routes[Rutas y controladores]
     Routes --> Models[Modelos Mongoose]
@@ -128,7 +136,7 @@ Las pruebas de POST, PUT y DELETE escriben datos. Hazlas únicamente contra una 
 
 1. Crea un proyecto en Vercel conectado al repositorio y selecciona `frontend/` como **Root Directory**.
 2. Configura `VITE_API_URL` con la URL desplegada de la API, incluida la ruta `/api`.
-3. Despliega el proyecto y comprueba `/`, `/events/new` y `/posts`.
+3. Despliega el proyecto y comprueba `/`, `/events`, `/events/new`, `/posts` y las rutas de detalle.
 
 El frontend y la API son proyectos independientes. El backend se configura y despliega según las instrucciones del README de la raíz.
 
