@@ -13,20 +13,29 @@ const initialForm = {
 };
 
 function EventForm({ onCreate, disabled = false }) {
-  const [form, setForm] = useState(initialForm);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [state, setState] = useState({
+    form: initialForm,
+    submitting: false,
+    error: "",
+  });
+  const { form, submitting, error } = state;
 
   // Actualiza el campo cuyo atributo name coincide con la propiedad del estado
   function handleChange(event) {
     const { name, value } = event.target;
-    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    setState((currentState) => ({
+      ...currentState,
+      form: { ...currentState.form, [name]: value },
+    }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setSubmitting(true);
-    setError("");
+    setState((currentState) => ({
+      ...currentState,
+      submitting: true,
+      error: "",
+    }));
 
     try {
       // Adapta los valores del formulario al esquema que espera la API
@@ -44,11 +53,14 @@ function EventForm({ onCreate, disabled = false }) {
         descripcion: form.descripcion.trim(),
         lugar: { nombre: form.lugarNombre.trim() },
       });
-      setForm(initialForm);
+      setState((currentState) => ({ ...currentState, form: initialForm }));
     } catch (requestError) {
-      setError(requestError.message);
+      setState((currentState) => ({
+        ...currentState,
+        error: requestError.message,
+      }));
     } finally {
-      setSubmitting(false);
+      setState((currentState) => ({ ...currentState, submitting: false }));
     }
   }
 

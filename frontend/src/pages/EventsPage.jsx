@@ -10,9 +10,12 @@ import EventForm from "@/components/EventForm";
 import EventList from "@/components/EventList";
 
 function EventsPage() {
-  const [events, setEvents] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({
+    events: [],
+    cargando: true,
+    error: null,
+  });
+  const { events, cargando, error } = state;
 
   // GET: carga los eventos al montar y cancela la petición al desmontar
   /* useEffect llama a getEvents(). Si la respuesta llega correctamente, guarda los eventos; si falla, muestra el error. 
@@ -22,17 +25,19 @@ function EventsPage() {
     const controller = new AbortController();
 
     getEvents({ signal: controller.signal })
-      .then((data) => setEvents(data))
+      .then((data) => {
+        setState((currentState) => ({ ...currentState, events: data }));
+      })
       .catch((err) => {
         // Una petición cancelada no es un error que debamos mostrar al usuario.
         if (err.name !== "AbortError") {
-          setError(err.message);
+          setState((currentState) => ({ ...currentState, error: err.message }));
         }
       })
       .finally(() => {
         // No actualiza el estado si el componente ya se ha desmontado.
         if (!controller.signal.aborted) {
-          setCargando(false);
+          setState((currentState) => ({ ...currentState, cargando: false }));
         }
       });
 
@@ -45,8 +50,11 @@ function EventsPage() {
   // POST: crea el evento y lo añade al principio de la lista.
   async function handleCreate(newEvent) {
     const createdEvent = await createEvent(newEvent);
-    setEvents((currentEvents) => [createdEvent, ...currentEvents]);
-    setError(null);
+    setState((currentState) => ({
+      ...currentState,
+      events: [createdEvent, ...currentState.events],
+      error: null,
+    }));
   }
 
   return (
