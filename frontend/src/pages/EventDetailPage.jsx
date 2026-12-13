@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import EventProgramItem from "@/components/EventProgramItem";
 import useEvents from "@/hooks/useEvents";
 import usePageMetadata from "@/hooks/usePageMetadata";
 
@@ -155,35 +156,9 @@ function EventDetailPage() {
                   Programa del evento
                 </h2>
                 <ol className="mt-5 space-y-3">
-                  {program.map(
-                    ({
-                      orden,
-                      titulo,
-                      horaInicio,
-                      duracionMinutos,
-                      tipo,
-                    }) => (
-                      <li
-                        className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[6rem_1fr] sm:p-5"
-                        key={orden}
-                      >
-                        <div className="text-sm font-extrabold text-brand-dark">
-                          {horaInicio || "En agenda"}
-                          {duracionMinutos
-                            ? ` · ${duracionMinutos} min`
-                            : ""}
-                        </div>
-                        <div>
-                          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">
-                            {(tipo || "actividad").replaceAll("_", " ")}
-                          </p>
-                          <h3 className="m-0 text-lg font-bold text-ink">
-                            {titulo}
-                          </h3>
-                        </div>
-                      </li>
-                    ),
-                  )}
+                  {program.map(({ orden, ...programItem }) => (
+                    <EventProgramItem key={orden} {...programItem} />
+                  ))}
                 </ol>
               </section>
             )}
