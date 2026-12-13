@@ -12,9 +12,34 @@ const initialForm = {
   lugarNombre: "",
 };
 
-function EventForm({ onCreate, disabled = false }) {
+// Usa campos vacíos al crear y precarga los datos existentes al editar.
+function getFormValues(event) {
+  if (!event) {
+    return initialForm;
+  }
+
+  return {
+    nombre: event.nombre ?? "",
+    slug: event.slug ?? "",
+    tipo: event.tipo ?? EVENT_TYPES[0],
+    anio: event.anio ?? "",
+    tematica: event.tematica ?? "",
+    descripcion: event.descripcion ?? "",
+    lugarNombre: event.lugar?.nombre ?? "",
+  };
+}
+
+function EventForm({
+  onCreate,
+  onUpdate,
+  eventToEdit = null,
+  onCancel,
+  disabled = false,
+}) {
+  const isEditing = Boolean(eventToEdit);
+  // Un único estado agrupa valores, envío y error del formulario.
   const [state, setState] = useState({
-    form: initialForm,
+    form: getFormValues(eventToEdit),
     submitting: false,
     error: "",
   });
@@ -31,6 +56,7 @@ function EventForm({ onCreate, disabled = false }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    // Bloquea el formulario y borra el error anterior antes del envío.
     setState((currentState) => ({
       ...currentState,
       submitting: true,
@@ -39,21 +65,29 @@ function EventForm({ onCreate, disabled = false }) {
 
     try {
       // Adapta los valores del formulario al esquema que espera la API
-      /*
-      Los campos obligatorios se relacionan con el esquema del backend: nombre, slug, tipo, año, temática, descripción y 
-      ombre del lugar. EVENT_TYPES proporciona las opciones válidas para el tipo. 
-      El formulario se deshabilita mientras carga el listado y durante el envío.
-      */
-      await onCreate({
+      const eventData = {
         nombre: form.nombre.trim(),
         slug: form.slug.trim(),
         tipo: form.tipo,
         anio: Number(form.anio),
         tematica: form.tematica.trim(),
         descripcion: form.descripcion.trim(),
-        lugar: { nombre: form.lugarNombre.trim() },
-      });
-      setState((currentState) => ({ ...currentState, form: initialForm }));
+        lugar: {
+          // Conserva otros datos del lugar que el formulario no permite editar.
+          ...(eventToEdit?.lugar || {}),
+          nombre: form.lugarNombre.trim(),
+        },
+      };
+
+      if (isEditing) {
+        // En edición se envía el ID y se cierra el formulario solo si el PUT funciona.
+        await onUpdate(eventToEdit._id, eventData);
+        onCancel();
+      } else {
+        await onCreate(eventData);
+        // Al crear, deja los campos listos para añadir otro evento.
+        setState((currentState) => ({ ...currentState, form: initialForm }));
+      }
     } catch (requestError) {
       setState((currentState) => ({
         ...currentState,
@@ -66,7 +100,8 @@ function EventForm({ onCreate, disabled = false }) {
 
   return (
     <form className="event-form" onSubmit={handleSubmit}>
-      <h2>Crear un evento</h2>
+      <h2>{isEditing ? "Editar evento" : "Crear un evento"}</h2>
+      {/* El padre puede desactivarlo mientras carga el GET; submitting lo bloquea durante POST/PUT. */}
       <fieldset disabled={disabled || submitting}>
         <div className="event-form-grid">
           <label>
@@ -150,14 +185,34 @@ function EventForm({ onCreate, disabled = false }) {
           />
         </label>
 
-        <button type="submit" disabled={disabled || submitting}>
-          {submitting ? "Creando..." : "Crear evento"}
+        <button
+          className="event-form-submit"
+          type="submit"
+          disabled={disabled || submitting}
+        >
+          {submitting
+            ? isEditing
+              ? "Guardando..."
+              : "Creando..."
+            : isEditing
+              ? "Guardar cambios"
+              : "Crear evento"}
         </button>
+
+        {isEditing && (
+          <button
+            className="event-form-cancel"
+            type="button"
+            onClick={onCancel}
+          >
+            Cancelar
+          </button>
+        )}
       </fieldset>
 
       {error && (
         <p className="event-form-error" role="alert">
-          No se pudo crear el evento: {error}
+          No se pudo {isEditing ? "actualizar" : "crear"} el evento: {error}
         </p>
       )}
     </form>
