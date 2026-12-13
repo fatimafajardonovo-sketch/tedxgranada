@@ -87,11 +87,9 @@ function PostForm({ onCreate, disabled = false }) {
       // Si no se pudo guardar, dejamos los datos escritos y mostramos qué falló.
       setState((currentState) => ({
         ...currentState,
+        submitting: false,
         error: requestError.message,
       }));
-    } finally {
-      // Pase lo que pase, dejamos de indicar que estamos guardando.
-      setState((currentState) => ({ ...currentState, submitting: false }));
     }
   }
 
