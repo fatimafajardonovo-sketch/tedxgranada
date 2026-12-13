@@ -9,6 +9,7 @@ Aplicación React que consume la API REST de TEDxGranada (PEC 3). Los eventos y 
 - Listado de publicaciones mediante `GET /api/posts` y creación con `POST /api/posts`.
 - Estados de carga y error para las peticiones.
 - Componentes reutilizables, rutas de React y un servicio común para las peticiones HTTP.
+- Interfaz adaptable a escritorio y móvil, maquetada con Tailwind CSS.
 
 ## Rutas
 
@@ -32,6 +33,8 @@ src/
 ```
 
 `EventsProvider` carga y comparte los eventos. `useEvents` permite acceder a ese estado. `EventForm` usa `useForm` para agrupar los campos, el envío y los errores. `services/api.js` construye las peticiones y utiliza `VITE_API_URL` como dirección base.
+
+Los estilos se construyen con clases de utilidad de Tailwind CSS. La integración con Vite está en `vite.config.js` y los colores compartidos del proyecto se definen en `src/index.css`.
 
 ## Requisitos
 
